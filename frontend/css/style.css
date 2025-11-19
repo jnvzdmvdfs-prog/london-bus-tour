@@ -241,6 +241,17 @@ main {
     color: var(--text-secondary);
 }
 
+.setting-item input[type="checkbox"] {
+    margin-right: 0.5rem;
+}
+
+.setting-hint {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-top: 0.25rem;
+    font-style: italic;
+}
+
 .setting-item select,
 .setting-item input[type="range"] {
     width: 100%;

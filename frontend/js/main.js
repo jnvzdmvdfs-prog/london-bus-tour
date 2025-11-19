@@ -19,7 +19,14 @@ const state = {
     upcomingPOIs: [],
     triggeredPOIs: new Set(),
     isActive: false,
-    lastUpdate: 0
+    lastUpdate: 0,
+    demoMode: false,
+    demoPosition: {
+        lat: 51.5007,  // Westminster, near Big Ben
+        lon: -0.1246,
+        accuracy: 10
+    },
+    demoMovementIndex: 0
 };
 
 // DOM elements
@@ -43,7 +50,8 @@ const elements = {
     settingsPanel: document.getElementById('settings-panel'),
     closeSettings: document.getElementById('close-settings'),
     voiceSelect: document.getElementById('voice-select'),
-    volumeSlider: document.getElementById('volume-slider')
+    volumeSlider: document.getElementById('volume-slider'),
+    demoMode: document.getElementById('demo-mode')
 };
 
 /**
@@ -66,6 +74,20 @@ function init() {
     elements.closeSettings.addEventListener('click', () => toggleSettings());
     elements.volumeSlider.addEventListener('input', (e) => {
         audioPlayer.setVolume(e.target.value / 100);
+    });
+    elements.demoMode.addEventListener('change', (e) => {
+        state.demoMode = e.target.checked;
+        if (state.demoMode) {
+            updateStatus('Demo Mode: Simulating location in London...', '🎭');
+            startDemoMode();
+        } else {
+            stopDemoMode();
+            updateStatus('Requesting location access...', '📍');
+            locationService.startTracking(
+                (position) => handleLocationUpdate(position),
+                (error) => handleLocationError(error)
+            );
+        }
     });
 
     // Start location tracking
@@ -305,6 +327,68 @@ function updateStatus(message, icon = '📍') {
  */
 function toggleSettings() {
     elements.settingsPanel.classList.toggle('hidden');
+}
+
+/**
+ * Start demo mode with simulated London location
+ */
+let demoInterval = null;
+function startDemoMode() {
+    // Stop real GPS tracking
+    locationService.stopTracking();
+
+    // Reset state
+    state.isActive = false;
+    state.currentRoute = '11';  // Famous Route 11 through Westminster
+    state.currentDirection = 'Liverpool Street';
+
+    // Show route info
+    elements.routeNumber.textContent = state.currentRoute;
+    elements.routeDirection.textContent = `→ ${state.currentDirection}`;
+    elements.routeInfo.classList.remove('hidden');
+
+    // Simulate movement every 5 seconds
+    demoInterval = setInterval(() => {
+        // Simulate slight movement (very slow bus in traffic)
+        state.demoPosition.lat += 0.0001;  // ~11 meters north
+        state.demoPosition.lon += 0.00005; // ~5 meters east
+
+        // Trigger location update with demo position
+        handleLocationUpdate({
+            lat: state.demoPosition.lat,
+            lon: state.demoPosition.lon,
+            accuracy: 10,
+            timestamp: Date.now()
+        });
+    }, 5000);
+
+    // Trigger initial update
+    handleLocationUpdate({
+        lat: state.demoPosition.lat,
+        lon: state.demoPosition.lon,
+        accuracy: 10,
+        timestamp: Date.now()
+    });
+
+    updateStatus('Demo Mode: Route 11 through Westminster', '🎭');
+}
+
+/**
+ * Stop demo mode and return to normal GPS
+ */
+function stopDemoMode() {
+    if (demoInterval) {
+        clearInterval(demoInterval);
+        demoInterval = null;
+    }
+
+    // Reset demo position
+    state.demoPosition.lat = 51.5007;
+    state.demoPosition.lon = -0.1246;
+    state.isActive = false;
+
+    // Clear route info
+    elements.routeInfo.classList.add('hidden');
 }
 
 // Initialize when DOM is ready
