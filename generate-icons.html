@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate London Bus Tour Icons</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: white;
+        }
+        h1 {
+            color: #DC241F;
+        }
+        .icon-container {
+            display: flex;
+            gap: 30px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        .icon-box {
+            text-align: center;
+        }
+        canvas {
+            border: 2px solid #DC241F;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        button {
+            background: #DC241F;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #b01d18;
+        }
+        .instructions {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .success {
+            color: #4CAF50;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🚌 London Bus Tour - Icon Generator</h1>
+
+    <div class="instructions">
+        <h3>Instructions:</h3>
+        <ol>
+            <li>Click "Generate Icons" to create the icons</li>
+            <li>Click "Download 192x192" and "Download 512x512" buttons</li>
+            <li>Save the files as <code>icon-192.png</code> and <code>icon-512.png</code></li>
+            <li>Move them to the <code>frontend/</code> directory</li>
+        </ol>
+    </div>
+
+    <button onclick="generateIcons()">Generate Icons</button>
+
+    <div class="icon-container">
+        <div class="icon-box">
+            <h3>192x192</h3>
+            <canvas id="icon-192" width="192" height="192"></canvas>
+            <br>
+            <button onclick="downloadIcon('icon-192', 'icon-192.png')">Download 192x192</button>
+        </div>
+
+        <div class="icon-box">
+            <h3>512x512</h3>
+            <canvas id="icon-512" width="512" height="512"></canvas>
+            <br>
+            <button onclick="downloadIcon('icon-512', 'icon-512.png')">Download 512x512</button>
+        </div>
+    </div>
+
+    <div id="success" class="success" style="display: none;">
+        ✅ Icons generated! Click the download buttons above.
+    </div>
+
+    <script>
+        const TFL_RED = '#DC241F';
+        const WHITE = '#FFFFFF';
+
+        function drawBusIcon(canvas, size) {
+            const ctx = canvas.getContext('2d');
+
+            // Clear and fill background with TfL red
+            ctx.fillStyle = TFL_RED;
+            ctx.fillRect(0, 0, size, size);
+
+            // Calculate dimensions
+            const margin = size / 10;
+            const busWidth = size - (2 * margin);
+            const busHeight = busWidth * 0.7;
+            const busX = margin;
+            const busY = (size - busHeight) / 2;
+
+            // Draw bus body (white rectangle)
+            ctx.fillStyle = WHITE;
+            ctx.fillRect(busX, busY, busWidth, busHeight);
+
+            // Draw windows (red rectangles)
+            const windowMargin = size / 20;
+            const windowWidth = (busWidth - 3 * windowMargin) / 2;
+            const windowHeight = busHeight / 3;
+            const windowY = busY + windowMargin;
+
+            ctx.fillStyle = TFL_RED;
+            // Left window
+            ctx.fillRect(busX + windowMargin, windowY, windowWidth, windowHeight);
+            // Right window
+            ctx.fillRect(busX + 2 * windowMargin + windowWidth, windowY, windowWidth, windowHeight);
+
+            // Draw upper deck indication
+            const upperDeckY = windowY + windowHeight + windowMargin / 2;
+            const upperDeckHeight = windowHeight * 0.8;
+            // Left upper window
+            ctx.fillRect(busX + windowMargin, upperDeckY, windowWidth, upperDeckHeight);
+            // Right upper window
+            ctx.fillRect(busX + 2 * windowMargin + windowWidth, upperDeckY, windowWidth, upperDeckHeight);
+
+            // Draw wheels (white circles)
+            const wheelRadius = size / 15;
+            const wheelY = busY + busHeight - wheelRadius / 2;
+            const wheel1X = busX + busWidth / 4;
+            const wheel2X = busX + 3 * busWidth / 4;
+
+            ctx.fillStyle = WHITE;
+            ctx.beginPath();
+            ctx.arc(wheel1X, wheelY, wheelRadius, 0, 2 * Math.PI);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(wheel2X, wheelY, wheelRadius, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // Add small red dots in wheels
+            ctx.fillStyle = TFL_RED;
+            ctx.beginPath();
+            ctx.arc(wheel1X, wheelY, wheelRadius / 3, 0, 2 * Math.PI);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(wheel2X, wheelY, wheelRadius / 3, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // Add emoji overlay for larger icon
+            if (size >= 512) {
+                ctx.font = `${size / 2.5}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = WHITE;
+
+                // Add shadow for better visibility
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
+                ctx.shadowBlur = 10;
+                ctx.shadowOffsetX = 2;
+                ctx.shadowOffsetY = 2;
+
+                ctx.fillText('🚌', size / 2, size / 2);
+
+                // Reset shadow
+                ctx.shadowColor = 'transparent';
+                ctx.shadowBlur = 0;
+                ctx.shadowOffsetX = 0;
+                ctx.shadowOffsetY = 0;
+            }
+        }
+
+        function generateIcons() {
+            const canvas192 = document.getElementById('icon-192');
+            const canvas512 = document.getElementById('icon-512');
+
+            drawBusIcon(canvas192, 192);
+            drawBusIcon(canvas512, 512);
+
+            document.getElementById('success').style.display = 'block';
+        }
+
+        function downloadIcon(canvasId, filename) {
+            const canvas = document.getElementById(canvasId);
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // Generate icons on page load
+        window.addEventListener('load', generateIcons);
+    </script>
+</body>
+</html>
